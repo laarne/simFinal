@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Information Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+   <body>
+    <div class="container">
+    <div class="theme-switcher">
+        <label for="theme-toggle">Dark Mode</label>
+        <input type="checkbox" id="theme-toggle">
+    </div>
+
+
+        <h1>Student Information Management System</h1>
+
+        <div class="form-container">
+            <h2>Add New Student</h2>
+            <form id="addStudentForm">
+                <input type="text" id="studentId" placeholder="Student ID" required>
+                <input type="text" id="fullName" placeholder="Full Name" required>
+                <input type="text" id="gender" placeholder="Gender">
+                <input type="email" id="gmail" placeholder="Gmail">
+                <input type="text" id="program" placeholder="Program">
+                <input type="text" id="yearLevel" placeholder="Year Level">
+                <input type="text" id="university" placeholder="University">
+                <button type="submit" class="submmitB">Add Student</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <h2>Student List</h2>
+
+            <div class="search-container">
+                <form id="searchForm">
+                    <input type="text" id="searchInput" placeholder="Search by name, ID, program...">
+                    <button type="submit">Search</button>
+                </form>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Gender</th>
+                        <th>Gmail</th>
+                        <th>Program</th>
+                        <th>Year Level</th>
+                        <th>University</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Edit Student Information</h2>
+            <form id="editStudentForm">
+                <input type="hidden" id="editStudentIdOriginal">
+                
+                <label for="editStudentId">Student ID:</label>
+                <input type="text" id="editStudentId" required>
+                
+                <label for="editFullName">Full Name:</label>
+                <input type="text" id="editFullName" required>
+                
+                <label for="editGender">Gender:</label>
+                <input type="text" id="editGender">
+                
+                <label for="editGmail">Gmail:</label>
+                <input type="email" id="editGmail">
+                
+                <label for="editProgram">Program:</label>
+                <input type="text" id="editProgram">
+                
+                <label for="editYearLevel">Year Level:</label>
+                <input type="text" id="editYearLevel">
+                
+                <label for="editUniversity">University:</label>
+                <input type="text" id="editUniversity">
+                
+                <button type="submit">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script src="script.js"></script>
+</body>
+</html>
