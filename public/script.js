@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // --- ELEMENT SELECTORS ---
+
     const addForm = document.getElementById('addStudentForm');
     const editForm = document.getElementById('editStudentForm');
     const tableBody = document.getElementById('studentTableBody');
@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let allStudents = [];
 
-    // --- THEME SWITCHER LOGIC ---
-    // Function to apply theme based on saved preference
+
+
     const applyTheme = () => {
         const isDarkMode = localStorage.getItem('darkMode') === 'true';
         themeToggle.checked = isDarkMode;
@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Event listener for the theme toggle
+
     themeToggle.addEventListener('change', () => {
         if (themeToggle.checked) {
             body.classList.add('dark-mode');
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- DATA FETCHING AND DISPLAY ---
+
     const fetchStudents = async () => {
         try {
             const response = await fetch('/students');
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    // --- EVENT LISTENERS ---
+
     addForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         const studentData = {
