@@ -63,13 +63,13 @@ h1{
 .form-container, .table-container {
     margin-bottom: 30px;
 }
-/* Custom dark mode style for the 'Add Student' button */
+
 body.dark-mode .submmitB {
-    background-color: #ffffff; /* A light grey background */
-    color: black;             /* Black font color */
+    background-color: #ffffff;
+    color: black;         
 }
 
-/* Optional: Add a hover effect for dark mode */
+
 body.dark-mode .submmitB:hover {
     background :linear-gradient(90deg, rgb(226, 205, 205) , rgb(0, 44, 241));     
 }
@@ -195,7 +195,7 @@ body.dark-mode .modal-content input {
     color: black;
 }
 body.dark-mode .modal-content button {
-    background-color: var(--primary-color); /* Uses your dark mode primary color (purple) */
+    background-color: var(--primary-color);
     color: rgb(0, 0, 0);}
 body.dark-mode .modal-content button:hover {
     background :linear-gradient(90deg, rgb(226, 205, 205) , rgb(0, 44, 241));
