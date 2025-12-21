@@ -6,13 +6,12 @@
     <title>Student Information Management System</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-   <body>
+<body>
     <div class="container">
-    <div class="theme-switcher">
-        <label for="theme-toggle">Dark Mode</label>
-        <input type="checkbox" id="theme-toggle">
-    </div>
-
+        <div class="theme-switcher">
+            <label for="theme-toggle">Dark Mode</label>
+            <input type="checkbox" id="theme-toggle">
+        </div>
 
         <h1>Student Information Management System</h1>
 
@@ -54,7 +53,7 @@
                     </tr>
                 </thead>
                 <tbody id="studentTableBody">
-                    </tbody>
+                </tbody>
             </table>
         </div>
     </div>
@@ -92,6 +91,29 @@
         </div>
     </div>
 
+    <!-- Floating AI Chat Widget -->
+    <div id="chat-widget" class="collapsed">
+        <div id="chat-header">
+            <button id="chat-toggle" type="button">
+                <img src="image.png" alt="Chat" class="chat-icon">
+            </button>
+            
+            <span class="chat-title">Nane AI</span>
+        </div>
+        <div id="chat-body">
+            <div id="chatBox" class="chat-box"></div>
+            <form id="chatForm" class="chat-form">
+                <input
+                    type="text"
+                    id="chatInput"
+                    placeholder="Ask me anything!"
+                    autocomplete="off"
+                />
+                <button type="submit">➤</button>
+            </form>
+            <div id="chatStatus" class="chat-status"></div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

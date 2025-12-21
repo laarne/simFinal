@@ -4,85 +4,108 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware to parse JSON bodies and serve static files
 app.use(express.json());
 app.use(express.static('public'));
 
-const dataPath = path.join(__dirname, 'data/students.json');
+// =====================
+// READ STUDENTS DATA
+// =====================
+function readStudents() {
+  try {
+    const filePath = path.join(__dirname, 'data', 'students.json');
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw);
+  } catch (err) {
+    console.error('Failed to read students.json:', err);
+    return [];
+  }
+}
 
-// Helper function to read data
-const readStudents = () => {
-    try {
-        const data = fs.readFileSync(dataPath, 'utf8');
-        return JSON.parse(data);
-    } catch (error) {
-        // If the file doesn't exist or is empty, return an empty array
-        return [];
+// =====================
+// CHAT ENDPOINT (DeepSeek)
+// =====================
+
+
+
+app.post('/chat', async (req, res) => {
+  const userMessage = req.body?.message;
+  if (!userMessage) {
+    return res.status(400).json({ error: 'Message is required.' });
+  }
+
+  const GROQ_API_KEY = process.env.GROQ_API_KEY;
+  if (!GROQ_API_KEY) {
+    return res.status(500).json({ error: 'GROQ_API_KEY not set.' });
+  }
+
+  const students = readStudents();
+  const datasetJson = JSON.stringify(students);
+  const MAX_CHARS = 12000;
+  const datasetForPrompt =
+    datasetJson.length > MAX_CHARS
+      ? datasetJson.slice(0, MAX_CHARS) + '... (truncated)'
+      : datasetJson;
+
+  const systemPrompt = `You are a school data assistant.
+Answer ONLY using the dataset provided.
+If the answer is not in the data, reply: "I don't have that information."
+Be concise and accurate.`;
+
+  const userPrompt = `Dataset:
+${datasetForPrompt}
+
+Question:
+${userMessage}`;
+
+  try {
+    const groqUrl = 'https://api.groq.com/openai/v1/chat/completions';
+
+    const response = await fetch(groqUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${GROQ_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant', 
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        max_tokens: 200,
+        temperature: 0.3
+      })
+    });
+
+    const bodyText = await response.text();
+
+    if (!response.ok) {
+      console.error('Groq error:', response.status, bodyText);
+      return res.status(502).json({
+        error: 'Groq inference failed',
+        status: response.status,
+        details: bodyText
+      });
     }
-};
 
-// Helper function to write data
-const writeStudents = (data) => {
-    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
-};
+    const data = JSON.parse(bodyText);
+    const reply =
+      data?.choices?.[0]?.message?.content || 'No response from model.';
 
-// --- API Routes ---
-
-// GET /students → return all students
-app.get('/students', (req, res) => {
-    const students = readStudents();
-    res.json(students);
+    return res.json({ reply: String(reply).trim() });
+  } catch (err) {
+    console.error('Groq chat error:', err);
+    return res.status(500).json({
+      error: 'Chat failed.',
+      details: err.message || String(err)
+    });
+  }
 });
 
-// POST /students → add a student
-app.post('/students', (req, res) => {
-    const students = readStudents();
-    const newStudent = req.body;
-    
-    // Simple validation
-    if (!newStudent.studentId || !newStudent.fullName) {
-        return res.status(400).send({ message: 'Student ID and Full Name are required.' });
-    }
-
-    students.push(newStudent);
-    writeStudents(students);
-    res.status(201).send(newStudent);
-});
-
-// DELETE /students/:id → delete a student
-app.delete('/students/:id', (req, res) => {
-    let students = readStudents();
-    const studentIdToDelete = req.params.id;
-    
-    const filteredStudents = students.filter(student => student.studentId !== studentIdToDelete);
-
-    if (students.length === filteredStudents.length) {
-        return res.status(404).send({ message: 'Student not found.' });
-    }
-
-    writeStudents(filteredStudents);
-    res.status(200).send({ message: 'Student deleted successfully.' });
-});
-
-// PUT /students/:id → update a student
-app.put('/students/:id', (req, res) => {
-    let students = readStudents();
-    const studentIdToUpdate = req.params.id;
-    const updatedData = req.body;
-    
-    const studentIndex = students.findIndex(student => student.studentId === studentIdToUpdate);
-
-    if (studentIndex === -1) {
-        return res.status(404).send({ message: 'Student not found.' });
-    }
-
-    // Update the existing student's data with the new data
-    students[studentIndex] = { ...students[studentIndex], ...updatedData };
-    
-    writeStudents(students);
-    res.status(200).send({ message: 'Student updated successfully.', student: students[studentIndex] });
-});
-
+// ...existing code...
 app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+  console.log(`Server running at http://localhost:${PORT}`);
+  console.log('GROQ_API_KEY present:', !!process.env.GROQ_API_KEY);
 });
+
+

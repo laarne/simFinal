@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-
     const addForm = document.getElementById('addStudentForm');
     const editForm = document.getElementById('editStudentForm');
     const tableBody = document.getElementById('studentTableBody');
@@ -12,8 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let allStudents = [];
 
-
-
+    // Theme management
     const applyTheme = () => {
         const isDarkMode = localStorage.getItem('darkMode') === 'true';
         themeToggle.checked = isDarkMode;
@@ -23,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
             body.classList.remove('dark-mode');
         }
     };
-
 
     themeToggle.addEventListener('change', () => {
         if (themeToggle.checked) {
@@ -35,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-
+    // Fetch and display students
     const fetchStudents = async () => {
         try {
             const response = await fetch('/students');
@@ -68,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-
+    // Add new student
     addForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         const studentData = {
@@ -93,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Edit and delete buttons
     tableBody.addEventListener('click', async (event) => {
         const target = event.target;
         const id = target.dataset.id;
@@ -112,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Search functionality
     searchForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const searchTerm = searchInput.value.toLowerCase();
@@ -129,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Edit form submission
     editForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         const originalId = document.getElementById('editStudentIdOriginal').value;
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- MODAL FUNCTIONS ---
+    // Modal functions
     const openEditModal = (student) => {
         document.getElementById('editStudentIdOriginal').value = student.studentId;
         document.getElementById('editStudentId').value = student.studentId;
@@ -178,7 +178,87 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- INITIALIZATION ---
-    applyTheme(); // Apply saved theme on page load
-    fetchStudents(); // Fetch initial student data
+    // Initialize
+    applyTheme();
+    fetchStudents();
+});
+
+// LLM Chat UI
+document.addEventListener('DOMContentLoaded', () => {
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatBox = document.getElementById('chatBox');
+    const chatStatus = document.getElementById('chatStatus');
+    const chatToggle = document.getElementById('chat-toggle');
+    const chatWidget = document.getElementById('chat-widget');
+    const chatHeader = document.getElementById('chat-header');
+
+    let isCollapsed = true;
+
+    // Initialize as collapsed
+    chatWidget.classList.add('collapsed');
+
+    // Toggle chat widget
+    const toggleChat = () => {
+        isCollapsed = !isCollapsed;
+        if (isCollapsed) {
+            chatWidget.classList.add('collapsed');
+        } else {
+            chatWidget.classList.remove('collapsed');
+            chatInput.focus();
+        }
+    };
+
+    chatToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleChat();
+    });
+
+    chatHeader.addEventListener('click', (e) => {
+        if (e.target === chatHeader || e.target.classList.contains('chat-title')) {
+            toggleChat();
+        }
+    });
+
+    const appendMessage = (who, text) => {
+        const msg = document.createElement('div');
+        msg.className = 'chat-message ' + (who === 'user' ? 'user-msg' : 'llm-msg');
+        msg.setAttribute('data-text', text);
+        chatBox.appendChild(msg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    };
+
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        appendMessage('user', text);
+        chatInput.value = '';
+        chatStatus.innerText = 'Thinking...';
+
+        try {
+            const resp = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text })
+            });
+
+            if (!resp.ok) {
+                const err = await resp.json().catch(() => ({}));
+                const msg = err.error || 'Chat request failed.';
+                appendMessage('assistant', msg);
+                chatStatus.innerText = '';
+                return;
+            }
+
+            const data = await resp.json();
+            appendMessage('assistant', data.reply || data.error || 'No reply.');
+        } catch (error) {
+            appendMessage('assistant', 'Error contacting server.');
+        } finally {
+            chatStatus.innerText = '';
+        }
+    });
 });
